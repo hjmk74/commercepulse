@@ -7,6 +7,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import routes from './routes/index.js';
+import { pingDatabase } from './config/db.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 const backendRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,8 +21,43 @@ const uploadDir = process.env.VERCEL === '1' ? '/tmp/commercepulse-uploads' : pa
 app.use('/uploads', express.static(uploadDir));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
-app.get('/api/health', (req, res) => res.json({ success: true, data: { status: 'ok', service: 'CommercePulse API' } }));
+
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    service: 'CommercePulse API',
+    message: 'API is running.',
+    health: '/api/health',
+  });
+});
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await pingDatabase();
+    res.json({
+      success: true,
+      data: {
+        status: 'ok',
+        service: 'CommercePulse API',
+        database: 'connected',
+      },
+    });
+  } catch (error) {
+    console.error('[HEALTH CHECK] Database connection failed:', error.message);
+    res.status(503).json({
+      success: false,
+      data: {
+        status: 'degraded',
+        service: 'CommercePulse API',
+        database: 'disconnected',
+      },
+      message: 'API is running, but the database connection failed.',
+    });
+  }
+});
+
 app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
+
 export default app;
