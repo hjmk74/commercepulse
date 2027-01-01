@@ -16,24 +16,23 @@ export default function Login() {
     [password, setPassword] = useState("PulseDemo2026!"),
     [show, setShow] = useState(false),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [showDemoNotice, setShowDemoNotice] = useState(false),
+    [demoConfirmed, setDemoConfirmed] = useState(false);
 
   const { login, dark, setDark, language, setLanguage, t } = useApp();
   const nav = useNavigate();
 
-  const submit = async (e) => {
+  const performLogin = async () => {
+    setBusy(true); setError("");
+    try { await login(email, password); nav("/"); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+  const submit = (e) => {
     e.preventDefault();
-    setBusy(true);
-    setError("");
-
-    try {
-      await login(email, password);
-      nav("/");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    if (email.trim().toLowerCase() === "demo@commercepulse.dev" && !demoConfirmed) { setShowDemoNotice(true); return; }
+    performLogin();
   };
 
   return (
@@ -167,6 +166,7 @@ export default function Login() {
         <div className="auth-copyright">
           © 2026 CommercePulse · {t("Built for better decisions")}
         </div>
+        {showDemoNotice && <div className="demo-notice-backdrop" role="presentation"><section className="demo-notice-modal" role="dialog" aria-modal="true" aria-labelledby="demo-notice-title"><div className="demo-notice-icon"><LockKeyhole size={22}/></div><div className="eyebrow">COMMERCEPULSE DEMO</div><h2 id="demo-notice-title">Demo Account — Read Only</h2><p>You are accessing a read-only demo account. You can explore the platform and view its features, but creating, editing, deleting, changing order statuses, and importing data are disabled.</p><p>Need a full-access account? Contact me:</p><div className="demo-contact-links"><a href="mailto:hudajasim74mk@gmail.com">hudajasim74mk@gmail.com</a><a href="https://www.linkedin.com/in/huda-jasim-5b399a3a7/" target="_blank" rel="noreferrer">LinkedIn profile</a></div><div className="product-modal-actions"><button className="secondary-btn" type="button" onClick={()=>setShowDemoNotice(false)}>Cancel</button><button className="primary-btn" type="button" onClick={()=>{setDemoConfirmed(true);setShowDemoNotice(false);performLogin();}}>Continue to demo</button></div></section></div>}
       </div>
     </div>
   );

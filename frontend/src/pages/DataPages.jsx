@@ -224,7 +224,7 @@ export function Analytics() {
 }
 
 export function Orders() {
-  const { storeId, t } = useApp();
+  const { storeId, t, isDemo } = useApp();
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
@@ -253,7 +253,7 @@ export function Orders() {
   const addItem = () => setForm(current => ({ ...current, items: [...current.items, { productId: "", quantity: 1, unitPrice: "" }] }));
   const total = form.items.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0);
   const createOrder = async (event) => {
-    event.preventDefault(); setError(""); setBusy(true);
+    event.preventDefault(); if(isDemo)return; setError(""); setBusy(true);
     try {
       await api.post("/orders", { storeId: Number(storeId), ...form, items: form.items.map(i => ({ ...i, productId: Number(i.productId), quantity: Number(i.quantity), unitPrice: Number(i.unitPrice) })) });
       setOpen(false); await loadOrders();
@@ -268,27 +268,28 @@ export function Orders() {
       <div className="panel data-panel">
         <div className="table-toolbar"><SectionTitle title="All orders" sub={`${rows.length} ${t("orders in this store")}`} /><div className="table-search"><Search size={15}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder={t("Search orders or customers")}/></div></div>
         <div className="table-scroll orders-table-scroll"><table><thead><tr><th>{t("ORDER")}</th><th>{t("CUSTOMER")}</th><th>{t("ORDER DATE")}</th><th>{t("STATUS")}</th><th>{t("ORDER TOTAL")}</th></tr></thead><tbody>
-          {filtered.map(o=><tr key={o.id}><td className="order-id">#{o.order_number}</td><td>{o.customer}</td><td>{new Date(o.order_date).toLocaleDateString(document.documentElement.lang === "ar" ? "ar-IQ" : "en-US")}</td><td><select className="order-status-select" value={o.status} onChange={async e=>{try{await api.patch(`/orders/${o.id}/status`,{status:e.target.value});await loadOrders();}catch(err){setError(err.message);}}}><option value="processing">{t("Processing")}</option><option value="shipped">{t("Shipped")}</option><option value="completed">{t("Completed")}</option><option value="cancelled">{t("Cancelled")}</option><option value="refunded">{t("Refunded")}</option><option value="returned">{t("Returned")}</option></select></td><td className="amount-cell"><Currency value={o.total_amount}/></td></tr>)}
+          {filtered.map(o=><tr key={o.id}><td className="order-id">#{o.order_number}</td><td>{o.customer}</td><td>{new Date(o.order_date).toLocaleDateString(document.documentElement.lang === "ar" ? "ar-IQ" : "en-US")}</td><td><select className="order-status-select" value={o.status} disabled={isDemo} onChange={async e=>{if(isDemo)return;try{await api.patch(`/orders/${o.id}/status`,{status:e.target.value});await loadOrders();}catch(err){setError(err.message);}}}><option value="processing">{t("Processing")}</option><option value="shipped">{t("Shipped")}</option><option value="completed">{t("Completed")}</option><option value="cancelled">{t("Cancelled")}</option><option value="refunded">{t("Refunded")}</option><option value="returned">{t("Returned")}</option></select></td><td className="amount-cell"><Currency value={o.total_amount}/></td></tr>)}
         </tbody></table>{!filtered.length && <EmptyState title={t("No matching orders")} description={t("Create an order manually or import a sales file.")} action={!search?<button className="secondary-btn" type="button" onClick={openCreate}><Plus size={16}/>{t("Create your first order")}</button>:null}/>}</div>
       </div>
       {open && <div className="product-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setOpen(false);}}><section className="product-modal order-modal" role="dialog" aria-modal="true" aria-labelledby="create-order-title"><div className="product-modal-head"><div><span className="eyebrow">{t("STORE ACTIVITY")}</span><h2 id="create-order-title">{t("Create order")}</h2><p>{t("Add a customer and one or more products.")}</p></div><button className="icon-btn" type="button" onClick={()=>setOpen(false)} aria-label={t("Close")}><X size={19}/></button></div>
         <form onSubmit={createOrder}>
-          <label>{t("Customer name")}<input required minLength={2} maxLength={160} value={form.customerName} onChange={e=>setForm({...form,customerName:e.target.value})} placeholder={t("Customer name")} list="order-customers"/><datalist id="order-customers">{customers.map(c=><option key={c.id} value={c.name}/>)}</datalist></label>
-          <label>{t("Customer email (optional)")}<input type="email" value={form.customerEmail} onChange={e=>setForm({...form,customerEmail:e.target.value})} placeholder="customer@example.com"/></label>
-          <div className="product-form-grid"><label>{t("Order date")}<input className="date-control" type="date" required value={form.orderDate} onChange={e=>setForm({...form,orderDate:e.target.value})}/></label><label>{t("Status")}<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="completed">{t("Completed")}</option><option value="processing">{t("Processing")}</option><option value="shipped">{t("Shipped")}</option></select></label></div>
-          <div className="order-items-head"><b>{t("Order items")}</b><button className="inline-link" type="button" onClick={addItem}>{t("Add another product")}</button></div>
-          {form.items.map((item,index)=><div className="order-item-row" key={index}><label>{t("Products")}<select required value={item.productId} onChange={e=>{const product=products.find(p=>String(p.id)===e.target.value);setItem(index,{productId:e.target.value,unitPrice:item.unitPrice||String(product?.price??0)});}}><option value="">{t("Select product")}</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>{t("Qty")}<input type="number" min="1" step="1" required value={item.quantity} onChange={e=>setItem(index,{quantity:e.target.value})}/></label><label>{t("Unit price")}<input type="number" min="0" step="0.01" required value={item.unitPrice} onChange={e=>setItem(index,{unitPrice:e.target.value})}/></label>{form.items.length>1&&<button className="icon-btn remove-order-item" type="button" onClick={()=>setForm({...form,items:form.items.filter((_,i)=>i!==index)})} aria-label={t("Remove item")}><X size={16}/></button>}</div>)}
+          {isDemo&&<div className="readonly-notice"><LockKeyhole size={16}/><span>Read-only demo: order details are available for viewing only. Creating orders is disabled.</span></div>}
+          <label>{t("Customer name")}<input disabled={isDemo} required minLength={2} maxLength={160} value={form.customerName} onChange={e=>setForm({...form,customerName:e.target.value})} placeholder={t("Customer name")} list="order-customers"/><datalist id="order-customers">{customers.map(c=><option key={c.id} value={c.name}/>)}</datalist></label>
+          <label>{t("Customer email (optional)")}<input disabled={isDemo} type="email" value={form.customerEmail} onChange={e=>setForm({...form,customerEmail:e.target.value})} placeholder="customer@example.com"/></label>
+          <div className="product-form-grid"><label>{t("Order date")}<input disabled={isDemo} className="date-control" type="date" required value={form.orderDate} onChange={e=>setForm({...form,orderDate:e.target.value})}/></label><label>{t("Status")}<select disabled={isDemo} value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="completed">{t("Completed")}</option><option value="processing">{t("Processing")}</option><option value="shipped">{t("Shipped")}</option></select></label></div>
+          <div className="order-items-head"><b>{t("Order items")}</b>{!isDemo&&<button className="inline-link" type="button" onClick={addItem}>{t("Add another product")}</button>}</div>
+          {form.items.map((item,index)=><div className="order-item-row" key={index}><label>{t("Products")}<select disabled={isDemo} required value={item.productId} onChange={e=>{const product=products.find(p=>String(p.id)===e.target.value);setItem(index,{productId:e.target.value,unitPrice:item.unitPrice||String(product?.price??0)});}}><option value="">{t("Select product")}</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>{t("Qty")}<input disabled={isDemo} type="number" min="1" step="1" required value={item.quantity} onChange={e=>setItem(index,{quantity:e.target.value})}/></label><label>{t("Unit price")}<input disabled={isDemo} type="number" min="0" step="0.01" required value={item.unitPrice} onChange={e=>setItem(index,{unitPrice:e.target.value})}/></label>{!isDemo&&form.items.length>1&&<button className="icon-btn remove-order-item" type="button" onClick={()=>setForm({...form,items:form.items.filter((_,i)=>i!==index)})} aria-label={t("Remove item")}><X size={16}/></button>}</div>)}
           {!products.length&&<div className="product-feedback error">{t("Add a product before creating an order.")}</div>}
           <div className="order-total-row"><span>{t("Order total")}</span><strong><Currency value={total}/></strong></div>
           {error&&<div className="product-feedback error" role="alert">{error}</div>}
-          <div className="product-modal-actions"><button className="secondary-btn" type="button" onClick={()=>setOpen(false)} disabled={busy}>{t("Cancel")}</button><button className="primary-btn" type="submit" disabled={busy||!products.length}>{busy?t("Creating…"):t("Create order")}</button></div>
+          <div className="product-modal-actions"><button className="secondary-btn" type="button" onClick={()=>setOpen(false)} disabled={busy}>{t("Cancel")}</button>{isDemo?<span className="readonly-action-label"><LockKeyhole size={15}/>Read only</span>:<button className="primary-btn" type="submit" disabled={busy||!products.length}>{busy?t("Creating…"):t("Create order")}</button>}</div>
         </form></section></div>}
     </>
   );
 }
 
 export function Products() {
-  const { storeId, t } = useApp();
+  const { storeId, t, isDemo } = useApp();
   const [rows,setRows]=useState([]),[search,setSearch]=useState("");
   const [open,setOpen]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState("");
   const [editing,setEditing]=useState(null),[form,setForm]=useState({name:"",sku:"",category:"",price:0,stock:0});
@@ -300,7 +301,7 @@ export function Products() {
   const startCreate=()=>{setEditing(null);setForm({name:"",sku:"",category:"",price:0,stock:0});setError("");setOpen(true);};
   const startEdit=p=>{setEditing(p);setForm({name:p.name||"",sku:p.sku||"",category:p.category||"",price:p.price??0,stock:p.stock??0});setError("");setOpen(true);};
   const saveProduct=async event=>{
-    event.preventDefault();setSaving(true);setError("");
+    event.preventDefault();if(isDemo)return;setSaving(true);setError("");
     try{
       if(editing)await api.put(`/products/${editing.id}`,form);
       else await api.post("/products",{storeId:Number(storeId),...form});
@@ -310,7 +311,7 @@ export function Products() {
   };
   const deleteProduct=product=>setDeleteTarget(product);
   const confirmDelete=async()=>{
-    if(!deleteTarget)return;
+    if(isDemo||!deleteTarget)return;
     setDeleting(true);setError("");
     try{await api.delete(`/products/${deleteTarget.id}`);setDeleteTarget(null);await loadProducts();}
     catch(err){setError(err.message||t("Could not delete product."));setDeleteTarget(null);}
@@ -325,7 +326,7 @@ export function Products() {
         {filtered.map(p=><tr key={p.id}>
           <td><div className="table-product">{p.image_url?<img className="product-row-image" src={assetUrl(p.image_url)} alt={p.name} onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextSibling?.classList.add("image-failed");}}/>:<div className="product-thumb">{p.name?.[0]?.toUpperCase()||"P"}</div>}<b>{p.name}</b></div></td>
           <td>{p.category||"—"}</td><td>{p.sku||"—"}</td><td>PRD-{String(p.id).padStart(5,"0")}</td>
-          <td className="amount-cell"><Currency value={p.price}/></td><td>{Number(p.stock??0).toLocaleString()}</td><td><div className="product-row-actions"><button className="icon-btn" type="button" onClick={()=>startEdit(p)} title={t("Edit product")} aria-label={t("Edit product")}><Pencil size={16}/></button><button className="icon-btn danger" type="button" onClick={()=>deleteProduct(p)} title={t("Delete product")} aria-label={t("Delete product")}><Trash2 size={16}/></button></div></td>
+          <td className="amount-cell"><Currency value={p.price}/></td><td>{Number(p.stock??0).toLocaleString()}</td><td><div className="product-row-actions"><button className="icon-btn" type="button" onClick={()=>startEdit(p)} title={t("Edit product")} aria-label={t("Edit product")}><Pencil size={16}/></button>{!isDemo&&<button className="icon-btn danger" type="button" onClick={()=>deleteProduct(p)} title={t("Delete product")} aria-label={t("Delete product")}><Trash2 size={16}/></button>}</div></td>
         </tr>)}
       </tbody></table>{!filtered.length&&<EmptyState title={t(search?"No products found":"Your catalog is waiting")} description={t(search?"Try another search.":"Add your first product or import valid product data.")} action={!search?<button className="secondary-btn" type="button" onClick={startCreate}><Plus size={16}/>{t("Add your first product")}</button>:null}/>}</div>
     </div>
@@ -333,11 +334,12 @@ export function Products() {
       <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
         <div className="product-modal-head"><div><span className="eyebrow">{t("PRODUCT CATALOG")}</span><h2 id="product-modal-title">{editing?t("Edit product"):t("Add product")}</h2><p>{editing?t("Update this item in your store catalog."):t("Add an item to your store catalog.")}</p></div><button className="icon-btn" type="button" onClick={closeModal} aria-label={t("Close")}><X size={19}/></button></div>
         <form onSubmit={saveProduct}>
-          <label>{t("Product name")}<input autoFocus required minLength={2} maxLength={180} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder={t("e.g. Wireless headphones")}/></label>
-          <div className="product-form-grid"><label>{t("SKU")}<input maxLength={80} value={form.sku} onChange={e=>setForm({...form,sku:e.target.value})} placeholder={t("Optional SKU")}/></label><label>{t("Category")}<input maxLength={100} value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder={t("e.g. Electronics")}/></label></div>
-          <div className="product-form-grid"><label>{t("Price")}<input type="number" min="0" step="0.01" required value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label><label>{t("Stock quantity")}<input type="number" min="0" step="1" required value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}/></label></div>
+          {isDemo&&<div className="readonly-notice"><LockKeyhole size={16}/><span>Read-only demo: product details are available for viewing only. Saving changes is disabled.</span></div>}
+          <label>{t("Product name")}<input disabled={isDemo} autoFocus required minLength={2} maxLength={180} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder={t("e.g. Wireless headphones")}/></label>
+          <div className="product-form-grid"><label>{t("SKU")}<input disabled={isDemo} maxLength={80} value={form.sku} onChange={e=>setForm({...form,sku:e.target.value})} placeholder={t("Optional SKU")}/></label><label>{t("Category")}<input disabled={isDemo} maxLength={100} value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder={t("e.g. Electronics")}/></label></div>
+          <div className="product-form-grid"><label>{t("Price")}<input disabled={isDemo} type="number" min="0" step="0.01" required value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label><label>{t("Stock quantity")}<input disabled={isDemo} type="number" min="0" step="1" required value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}/></label></div>
           {error&&<div className="product-feedback error" role="alert">{error}</div>}
-          <div className="product-modal-actions"><button className="secondary-btn" type="button" onClick={closeModal} disabled={saving}>{t("Cancel")}</button><button className="primary-btn" type="submit" disabled={saving}>{saving?t("Saving…"):t("Save product")}</button></div>
+          <div className="product-modal-actions"><button className="secondary-btn" type="button" onClick={closeModal} disabled={saving}>{t("Cancel")}</button>{isDemo?<span className="readonly-action-label"><LockKeyhole size={15}/>Read only</span>:<button className="primary-btn" type="submit" disabled={saving}>{saving?t("Saving…"):t("Save product")}</button>}</div>
         </form>
       </section>
     </div>}
