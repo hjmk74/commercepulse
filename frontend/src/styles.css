@@ -3287,3 +3287,18 @@ input:disabled,select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-colo
  .import-template-links>*{width:100%;justify-content:center;text-align:center;}
 }
 @media(max-width:390px){.demo-notice-modal{padding:22px 18px;}.demo-notice-modal h2{font-size:22px;}.date-pair{gap:5px;}.date-pair input,.date-pair .date-control{font-size:11px!important;padding-inline:5px!important;}.date-pair span{font-size:11px;}}
+
+/* Final mobile chart and date-field containment */
+.donut-wrap{width:min(100%,230px);max-width:100%;min-width:0;flex:0 1 180px;margin-inline:auto;overflow:hidden;}
+.donut-wrap .recharts-responsive-container,.donut-wrap svg{width:100%!important;max-width:100%!important;overflow:visible;}
+.category-panel{min-width:0;max-width:100%;overflow:hidden;}
+.category-legend{min-width:0;width:100%;}
+.category-legend>div{min-width:0;}
+.category-legend>div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:760px){
+ .dashboard-grid{grid-template-columns:minmax(0,1fr)!important;}
+ .dashboard-grid>.panel{min-width:0;width:100%;max-width:100%;}
+ .donut-wrap{height:180px;width:100%;max-width:220px;margin:8px auto 12px;}
+ .date-pair{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);width:100%;align-items:center;}
+ .date-pair input[type=date]{appearance:auto;-webkit-appearance:auto;box-sizing:border-box;width:100%;min-width:0;height:50px;min-height:50px;padding:8px 6px!important;font-size:12px!important;line-height:normal;overflow:hidden;}
+}
