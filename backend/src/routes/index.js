@@ -9,7 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 const router=Router();
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:Number(process.env.UPLOAD_MAX_MB||8)*1024*1024,files:1},fileFilter:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();const valid=['.csv','.xlsx','.xls'].includes(ext);cb(valid?null:new Error('Only CSV and Excel files are allowed.'),valid);}});
 const backendRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const uploadDir=path.join(backendRoot,'uploads');fs.mkdirSync(uploadDir,{recursive:true});
+const uploadDir=process.env.VERCEL==='1'?path.join('/tmp','commercepulse-uploads'):path.join(backendRoot,'uploads');fs.mkdirSync(uploadDir,{recursive:true});
 const imageUpload=multer({storage:multer.diskStorage({destination:uploadDir,filename:(req,file,cb)=>cb(null,`${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname).toLowerCase()}`)}),limits:{fileSize:5*1024*1024,files:1},fileFilter:(req,file,cb)=>{const valid=['image/jpeg','image/png','image/webp','image/gif'].includes(file.mimetype);cb(valid?null:new Error('Use JPG, PNG, WEBP or GIF images.'),valid);}});
 const loginLimit=rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false});
 router.post('/auth/register',c.register);router.post('/auth/login',loginLimit,c.login);router.use(authenticate);router.get('/auth/me',c.me);router.put('/auth/profile',c.updateProfile);router.put('/auth/password',c.changePassword);
