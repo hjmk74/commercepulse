@@ -12,17 +12,30 @@
 
 ```text
 CommercePulse/
-├── frontend/                 # React application and frontend environment
-├── backend/                  # Express API and backend environment
-│   ├── src/
-│   ├── .env.example
-│   └── package.json
-├── database/                 # Independent MySQL scripts and seed runner
-│   ├── schema.sql              # MySQL database structure and relationships
-│   └── seed.js                 # Repeatable fictional demo data
-├── docs/
-├── sample-data/
-├── package.json
+├── frontend/
+│   ├── public/templates/      # Downloadable CSV/Excel import templates
+│   └── src/
+│       ├── components/        # Shared UI components
+│       ├── context/           # App-wide state
+│       ├── i18n/              # Translation setup
+│       ├── layouts/           # Application layouts
+│       ├── locales/           # English and Arabic translations
+│       ├── pages/             # Route-level screens
+│       ├── services/          # API client
+│       └── styles.css         # Global and component styles
+├── backend/
+│   └── src/
+│       ├── config/            # Database configuration
+│       ├── controllers/       # HTTP request handlers
+│       ├── middleware/        # Authentication and error handling
+│       ├── routes/            # API route definitions
+│       ├── services/          # Business logic and imports
+│       └── utils/             # Shared backend utilities
+├── database/                  # MySQL schema and demo seed script
+├── docs/                      # Project and import documentation
+├── sample-data/               # Example import files
+├── .gitignore
+├── package.json               # Root development scripts
 └── README.md
 ```
 
