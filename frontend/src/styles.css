@@ -3375,3 +3375,68 @@ input:disabled,select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-colo
     word-break: normal;
   }
 }
+
+
+/* Correct mobile Import Guide: keep each field label on one line. */
+@media (max-width: 560px) {
+  .import-guide-table {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .import-guide-table table {
+    display: table;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .import-guide-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 12px 2px;
+  }
+  .import-guide-table tbody td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.5;
+  }
+  .import-guide-table tbody td:first-child {
+    grid-column: auto;
+    padding-bottom: 2px;
+    font-size: 13px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .import-guide-table tbody td:nth-child(2),
+  .import-guide-table tbody td:nth-child(3) {
+    display: grid;
+    grid-template-columns: minmax(105px, 38%) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px;
+  }
+  .import-guide-table tbody td:nth-child(2)::before,
+  .import-guide-table tbody td:nth-child(3)::before {
+    display: block;
+    margin: 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .import-guide-table tbody td:nth-child(2)::before {
+    content: "Requirement";
+  }
+  .import-guide-table tbody td:nth-child(3)::before {
+    content: "Expected value";
+  }
+  .import-guide-table code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
