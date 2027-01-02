@@ -1,0 +1,16 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+coverage/
+uploads/
+*.lock
+package-lock.json
+*.xlsx
+*.csv
+.env
+.env.*
+!**/.env.example
+*.min.js
+*.min.css
