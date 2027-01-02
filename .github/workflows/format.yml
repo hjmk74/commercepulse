@@ -1,0 +1,46 @@
+name: Format Code
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prettier-format-main
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: Format repository with Prettier
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Format supported source and documentation files
+        run: npx --yes prettier@3.5.3 --write "**/*.{js,jsx,json,css,html,md,yml,yaml}"
+
+      - name: Commit formatting changes
+        run: |
+          if git diff --quiet; then
+            echo "All supported files are already formatted."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "style: format repository with Prettier"
+          git push origin HEAD:main
