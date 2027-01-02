@@ -16,13 +16,45 @@ CommercePulse is a full-stack e-commerce analytics application built with React,
 ## Repository structure
 
 ```text
-backend/       Express API, authentication, validation, imports and business logic
-frontend/      React application, shared components, pages and translations
-database/      MySQL schema and demo seed script
-docs/          Project and data-import documentation
-sample-data/   Example files for testing data imports
+CommercePulse/
+├── .github/
+│   └── workflows/             # Formatting workflow
+├── backend/
+│   └── src/
+│       ├── config/            # MySQL connection
+│       ├── controllers/       # API request handlers
+│       ├── middleware/        # Authentication and error handling
+│       ├── routes/            # API route definitions
+│       ├── services/          # Authentication, analytics and import logic
+│       ├── utils/              # Shared HTTP utilities
+│       ├── app.js              # Express application setup
+│       └── server.js           # API entry point
+├── database/
+│   ├── schema.sql             # Database schema
+│   └── seed.js                # Demo data setup
+├── docs/
+│   ├── csv-format.md          # Supported import columns
+│   ├── implementation-status.md
+│   └── project-structure.md
+├── frontend/
+│   ├── public/
+│   │   └── templates/         # Product and order Excel templates
+│   └── src/
+│       ├── components/        # Shared interface components
+│       ├── context/           # Application state
+│       ├── i18n/              # Internationalization setup
+│       ├── layouts/           # Application layouts
+│       ├── locales/           # English and Arabic translations
+│       ├── pages/             # Dashboard, imports, login and data screens
+│       ├── services/          # API client
+│       ├── main.jsx           # Frontend entry point
+│       └── styles.css         # Global styles
+├── sample-data/               # Example sales import file
+├── .gitignore
+├── .prettierrc.json
+├── package.json               # Root development scripts
+└── README.md
 ```
-
 ## Requirements
 
 - Node.js 20 or newer
