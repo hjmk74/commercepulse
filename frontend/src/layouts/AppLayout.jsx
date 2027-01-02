@@ -27,7 +27,9 @@ export default function AppLayout() {
           <div className="breadcrumb">
             <span>{t("Workspace")}</span>
             <b>/</b>
-            <strong className="text-base md:text-lg">{t(titles[location.pathname] || "Workspace")}</strong>
+            <strong className="text-base md:text-lg">
+              {t(titles[location.pathname] || "Workspace")}
+            </strong>
           </div>
           <div className="top-actions">
             <select
@@ -39,11 +41,7 @@ export default function AppLayout() {
               <option value="en">EN</option>
               <option value="ar">ع</option>
             </select>
-            <button
-              className="icon-btn"
-              onClick={() => setDark(!dark)}
-              title={t("Toggle theme")}
-            >
+            <button className="icon-btn" onClick={() => setDark(!dark)} title={t("Toggle theme")}>
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 

@@ -26,21 +26,8 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import api from "../services/api";
-import {
-  PageHeading,
-  MetricCard,
-  SectionTitle,
-  Currency,
-  EmptyState,
-} from "../components/Ui";
-const colors = [
-  "#c6e96a",
-  "#31594b",
-  "#f18458",
-  "#83c9bd",
-  "#e7bd78",
-  "#8297d8",
-];
+import { PageHeading, MetricCard, SectionTitle, Currency, EmptyState } from "../components/Ui";
+const colors = ["#c6e96a", "#31594b", "#f18458", "#83c9bd", "#e7bd78", "#8297d8"];
 const presets = [
   ["Last 7 days", 7],
   ["Last 30 days", 30],
@@ -75,34 +62,13 @@ export default function Dashboard() {
       api.get(`/analytics/recent-orders?storeId=${storeId}`),
     ])
       .then((results) => {
-        const [
-          overviewResult,
-          trendsResult,
-          productsResult,
-          categoriesResult,
-          ordersResult,
-        ] = results;
-        setData(
-          overviewResult.status === "fulfilled"
-            ? overviewResult.value.data
-            : null,
-        );
-        setTrends(
-          trendsResult.status === "fulfilled" ? trendsResult.value.data : [],
-        );
-        setProducts(
-          productsResult.status === "fulfilled"
-            ? productsResult.value.data
-            : [],
-        );
-        setCats(
-          categoriesResult.status === "fulfilled"
-            ? categoriesResult.value.data
-            : [],
-        );
-        setOrders(
-          ordersResult.status === "fulfilled" ? ordersResult.value.data : [],
-        );
+        const [overviewResult, trendsResult, productsResult, categoriesResult, ordersResult] =
+          results;
+        setData(overviewResult.status === "fulfilled" ? overviewResult.value.data : null);
+        setTrends(trendsResult.status === "fulfilled" ? trendsResult.value.data : []);
+        setProducts(productsResult.status === "fulfilled" ? productsResult.value.data : []);
+        setCats(categoriesResult.status === "fulfilled" ? categoriesResult.value.data : []);
+        setOrders(ordersResult.status === "fulfilled" ? ordersResult.value.data : []);
         const failed = results.find((result) => result.status === "rejected");
         setError(failed ? failed.reason.message : "");
       })
@@ -221,52 +187,27 @@ export default function Dashboard() {
                 <strong>{money(data?.revenue)}</strong>
                 <span>
                   <ArrowRight className="directional-arrow" size={14} />{" "}
-                  {Number(data?.growth || 0).toFixed(1)}%{" "}
-                  <small>{t("vs previous period")}</small>
+                  {Number(data?.growth || 0).toFixed(1)}% <small>{t("vs previous period")}</small>
                 </span>
               </div>
               {trends.length ? (
                 <div className="chart-wrap">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={trends}
-                      margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
-                    >
+                    <AreaChart data={trends} margin={{ top: 15, right: 8, left: 0, bottom: 0 }}>
                       <defs>
-                        <linearGradient
-                          id="revenueFill"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="0%"
-                            stopColor="#bfe65c"
-                            stopOpacity={0.38}
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor="#bfe65c"
-                            stopOpacity={0}
-                          />
+                        <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#bfe65c" stopOpacity={0.38} />
+                          <stop offset="100%" stopColor="#bfe65c" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 5"
-                        vertical={false}
-                        stroke="var(--line)"
-                      />
+                      <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--line)" />
                       <XAxis
                         dataKey="date"
                         tickFormatter={(v) =>
-                          new Date(v).toLocaleDateString(
-                            language === "ar" ? "ar-IQ" : "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                            },
-                          )
+                          new Date(v).toLocaleDateString(language === "ar" ? "ar-IQ" : "en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })
                         }
                         tickLine={false}
                         axisLine={false}
@@ -283,9 +224,7 @@ export default function Dashboard() {
                       <Tooltip
                         formatter={(v) => [money(v), t("Revenue")]}
                         labelFormatter={(v) =>
-                          new Date(v).toLocaleDateString(
-                            language === "ar" ? "ar-IQ" : "en-US",
-                          )
+                          new Date(v).toLocaleDateString(language === "ar" ? "ar-IQ" : "en-US")
                         }
                       />
                       <Area
@@ -307,10 +246,7 @@ export default function Dashboard() {
               )}
             </section>
             <section className="panel category-panel">
-              <SectionTitle
-                title="Sales by category"
-                sub="Revenue contribution"
-              />
+              <SectionTitle title="Sales by category" sub="Revenue contribution" />
               <div className="donut-wrap">
                 {cats.length ? (
                   <>
@@ -432,9 +368,7 @@ export default function Dashboard() {
                           )}
                         </td>
                         <td>
-                          <span className={`status-pill ${o.status}`}>
-                            {t(o.status)}
-                          </span>
+                          <span className={`status-pill ${o.status}`}>{t(o.status)}</span>
                         </td>
                         <td className="amount-cell">{money(o.total_amount)}</td>
                       </tr>
@@ -457,9 +391,7 @@ export default function Dashboard() {
             <div>
               <b>{t("Your data tells a story.")}</b>
               <span>
-                {t(
-                  "Explore sales analytics to uncover product trends and category opportunities.",
-                )}
+                {t("Explore sales analytics to uncover product trends and category opportunities.")}
               </span>
             </div>
             <a href="/analytics">

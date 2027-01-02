@@ -154,7 +154,6 @@ See [`docs/csv-format.md`](docs/csv-format.md) and the example file at [`sample-
 - The project archive does not include `node_modules`, local secrets, or a database dump.
 - This rebuild removes the automated test directory and test scripts as requested. Validate the local installation and key workflows manually before deployment.
 
-
 ## Account profile
 
 The authenticated application includes a dedicated `/profile` page for updating the account name and email address, changing the password, and viewing the active store/account details. It uses the existing `PUT /api/auth/profile`, `PUT /api/auth/password`, and `GET /api/auth/me` endpoints; no database schema change is required.
@@ -162,7 +161,6 @@ The authenticated application includes a dedicated `/profile` page for updating 
 ## Analytics date grouping
 
 Daily sales trends select and group by the same `DATE(order_date)` expression. This avoids strict SQL grouping-mode incompatibilities in MySQL configurations that enforce `ONLY_FULL_GROUP_BY`. Analytics date ranges are validated as `YYYY-MM-DD` and reject reversed ranges before reaching SQL.
-
 
 ## Updating an existing database
 

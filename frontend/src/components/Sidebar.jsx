@@ -94,8 +94,6 @@ export default function Sidebar() {
       {/* Workspace */}
       <div className="side-label">{t("WORKSPACE")}</div>
 
-
-
       {/* Main Navigation */}
       <nav>
         {links.map(({ to, label, icon: Icon }) => (
@@ -113,15 +111,10 @@ export default function Sidebar() {
 
       {/* Bottom Navigation */}
       <div className="sidebar-bottom">
-        <NavLink
-          to="/profile"
-          className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-        >
+        <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
           <UserRound size={18} />
           <span>{t("My profile")}</span>
         </NavLink>
-
-
 
         {/* User Information */}
         <div className="user-mini">
